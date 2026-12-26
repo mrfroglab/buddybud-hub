@@ -137,13 +137,14 @@ describe('buddybud-hub API', () => {
     assert.equal((await res2.json()).plays, 2);
   });
 
-  it('CORS allows the 5 buddybud subdomains and rejects other origins', async () => {
+  it('CORS allows the 6 buddybud subdomains and rejects other origins', async () => {
     for (const origin of [
       'https://buddybud.hallojanu.me',
       'https://sidang.hallojanu.me',
       'https://terdampar.hallojanu.me',
       'https://arena.hallojanu.me',
       'https://silang.hallojanu.me',
+      'https://budybak.hallojanu.me',
     ]) {
       const okRes = await fetch(`${baseUrl}/api/votes`, { headers: { Origin: origin } });
       assert.equal(okRes.status, 200);
@@ -159,7 +160,7 @@ describe('buddybud-hub API', () => {
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.ok, true);
-    assert.equal(body.games.length, 4);
+    assert.equal(body.games.length, 5);
     assert.equal(body.totalPlays, 2);
 
     const notFound = await fetch(`${baseUrl}/api/does-not-exist`);

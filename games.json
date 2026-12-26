@@ -30,5 +30,13 @@
     "url": "https://silang.hallojanu.me",
     "tag": "TTS / Party Game",
     "description": "Tebak gambar, isi TTS mini 7x7, dan adu plesetan receh bareng Host Ngakak."
+  },
+  {
+    "id": "budybak",
+    "title": "BUDYBAK",
+    "author": "Januarsyah",
+    "url": "https://budybak.hallojanu.me",
+    "tag": "Party Game / Tebak Gambar",
+    "description": "Party game tebak gambar multiplayer bareng teman dengan host dan ilustrasi AI."
   }
 ]
