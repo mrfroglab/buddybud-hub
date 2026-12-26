@@ -166,27 +166,139 @@ describe('buddybud-hub API', () => {
     assert.equal((await notFound.json()).error, 'not_found');
   });
 
-  it('enforces rate limit on POST /api/scores', async () => {
-    const limited = createApp({ dbPath: ':memory:', scoresRateLimitMax: 2 });
+  it('uses NAT-friendly default limits and allows env override with safe fallback', async () => {
+    const saved = {
+      RATE_LIMIT_WINDOW_MS: process.env.RATE_LIMIT_WINDOW_MS,
+      RATE_LIMIT_VOTES_MAX: process.env.RATE_LIMIT_VOTES_MAX,
+      RATE_LIMIT_SCORES_MAX: process.env.RATE_LIMIT_SCORES_MAX,
+      RATE_LIMIT_PLAYS_MAX: process.env.RATE_LIMIT_PLAYS_MAX,
+    };
+    delete process.env.RATE_LIMIT_WINDOW_MS;
+    delete process.env.RATE_LIMIT_VOTES_MAX;
+    delete process.env.RATE_LIMIT_SCORES_MAX;
+    delete process.env.RATE_LIMIT_PLAYS_MAX;
+
+    const defaultsApp = createApp({ dbPath: ':memory:' });
+    const defaultsSrv = await new Promise((resolve) => {
+      const s = defaultsApp.app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const url = `http://127.0.0.1:${defaultsSrv.address().port}`;
+      const v = await fetch(`${url}/api/votes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: 'invalid' }),
+      });
+      assert.equal(v.headers.get('ratelimit-limit'), '60');
+      assert.equal(v.headers.get('ratelimit-policy'), '60;w=60');
+
+      const s = await fetch(`${url}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      assert.equal(s.headers.get('ratelimit-limit'), '120');
+
+      const p = await fetch(`${url}/api/plays`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: 'invalid' }),
+      });
+      assert.equal(p.headers.get('ratelimit-limit'), '300');
+    } finally {
+      defaultsSrv.close();
+      defaultsApp.db.close();
+    }
+
+    process.env.RATE_LIMIT_WINDOW_MS = '30000';
+    process.env.RATE_LIMIT_VOTES_MAX = '0';
+    process.env.RATE_LIMIT_SCORES_MAX = '5';
+    process.env.RATE_LIMIT_PLAYS_MAX = 'abc';
+    const envApp = createApp({ dbPath: ':memory:' });
+    const envSrv = await new Promise((resolve) => {
+      const s = envApp.app.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const url = `http://127.0.0.1:${envSrv.address().port}`;
+      const v = await fetch(`${url}/api/votes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: 'invalid' }),
+      });
+      assert.equal(v.headers.get('ratelimit-limit'), '60');
+      assert.equal(v.headers.get('ratelimit-policy'), '60;w=30');
+
+      const s = await fetch(`${url}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      assert.equal(s.headers.get('ratelimit-limit'), '5');
+
+      const p = await fetch(`${url}/api/plays`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: 'invalid' }),
+      });
+      assert.equal(p.headers.get('ratelimit-limit'), '300');
+    } finally {
+      envSrv.close();
+      envApp.db.close();
+      for (const [k, val] of Object.entries(saved)) {
+        if (val === undefined) delete process.env[k];
+        else process.env[k] = val;
+      }
+    }
+  });
+
+  it('enforces rate limit per client IP, blocks left-side XFF spoofing, and never limits GET /api/*', async () => {
+    const limited = createApp({ dbPath: ':memory:', trustProxy: 1, scoresRateLimitMax: 2 });
     const srv = await new Promise((resolve) => {
       const s = limited.app.listen(0, '127.0.0.1', () => resolve(s));
     });
     try {
       const url = `http://127.0.0.1:${srv.address().port}`;
-      for (let i = 0; i < 2; i++) {
-        const r = await fetch(`${url}/api/scores`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ game: 'sidang', name: `P${i}`, score: i }),
-        });
-        assert.equal(r.status, 201);
-      }
+      // IP A sends 2 POST requests (with different spoofed left-side XFF entries)
+      const r1 = await fetch(`${url}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.1, 203.0.113.10' },
+        body: JSON.stringify({ game: 'sidang', name: 'A1', score: 10 }),
+      });
+      assert.equal(r1.status, 201);
+
+      const r2 = await fetch(`${url}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.2, ::ffff:203.0.113.10' },
+        body: JSON.stringify({ game: 'sidang', name: 'A2', score: 20 }),
+      });
+      assert.equal(r2.status, 201);
+      assert.equal(r2.headers.get('ratelimit-remaining'), '0');
+
+      // Spoofing left XFF cannot bypass IP A limit
       const blocked = await fetch(`${url}/api/scores`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ game: 'sidang', name: 'P3', score: 3 }),
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '198.51.100.99, 203.0.113.10' },
+        body: JSON.stringify({ game: 'sidang', name: 'A3', score: 30 }),
       });
       assert.equal(blocked.status, 429);
+
+      // Different real client IP B has its own untouched quota
+      const otherIp = await fetch(`${url}/api/scores`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.20' },
+        body: JSON.stringify({ game: 'sidang', name: 'B1', score: 40 }),
+      });
+      assert.equal(otherIp.status, 201);
+      assert.equal(otherIp.headers.get('ratelimit-remaining'), '1');
+
+      // GET /api/* endpoints are never rate-limited by the POST limiter
+      for (const ep of ['/api/health', '/api/games', '/api/votes', '/api/scores?game=sidang']) {
+        const g = await fetch(`${url}${ep}`, {
+          headers: { 'X-Forwarded-For': '203.0.113.10' },
+        });
+        assert.equal(g.status, 200, `Expected GET ${ep} to stay 200`);
+        assert.equal(g.headers.get('ratelimit-limit'), null);
+      }
     } finally {
       srv.close();
       limited.db.close();

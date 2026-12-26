@@ -39,6 +39,15 @@ CORS hanya mengizinkan:
 
 Highlight voting via query string: `https://buddybud.hallojanu.me/?vote=sidang` (atau `terdampar`, `arena`).
 
+## Env Rate Limit (Ramah NAT)
+
+Default per IP (`trust proxy = 1`, key diambil dari `req.ip` hasil Caddy meneruskan `CF-Connecting-IP` ke `X-Forwarded-For`, hanya berlaku pada `POST`, endpoint `GET /api/*` tidak dibatasi limiter POST):
+- `TRUST_PROXY=1` (hanya menerima integer hop >= 0 atau `false`, menolak `true`)
+- `RATE_LIMIT_WINDOW_MS=60000`
+- `RATE_LIMIT_VOTES_MAX=60`
+- `RATE_LIMIT_SCORES_MAX=120`
+- `RATE_LIMIT_PLAYS_MAX=300`
+
 ## Menjalankan Lokal & Test
 
 ```bash

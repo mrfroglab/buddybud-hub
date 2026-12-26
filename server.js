@@ -85,8 +85,35 @@ export function initDatabase(dbPath) {
   return db;
 }
 
-function getClientIp(req) {
-  return req.ip || req.socket?.remoteAddress || 'unknown';
+export function parsePositiveInt(value, fallback) {
+  if (typeof value === 'number' && Number.isInteger(value) && value > 0) return value;
+  if (typeof value === 'string' && /^\d+$/.test(value.trim())) {
+    const num = Number(value.trim());
+    if (Number.isInteger(num) && num > 0) return num;
+  }
+  return fallback;
+}
+
+export function parseTrustProxy(value, fallback = 1) {
+  if (value === undefined || value === null || value === '') return fallback;
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value;
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) return Number(trimmed);
+    if (trimmed === 'false') return false;
+  }
+  return fallback;
+}
+
+export function normalizeIp(ip) {
+  if (typeof ip !== 'string') return 'unknown';
+  const trimmed = ip.trim();
+  if (!trimmed) return 'unknown';
+  return trimmed.replace(/^::ffff:/i, '');
+}
+
+export function getClientIp(req) {
+  return normalizeIp(req.ip || req.socket?.remoteAddress || 'unknown');
 }
 
 function isSecureRequest(req) {
@@ -102,7 +129,8 @@ export function createApp({
   dbPath = process.env.DB_PATH || path.join(__dirname, 'data', 'hub.db'),
   gamesPath = path.join(__dirname, 'games.json'),
   voteSalt = process.env.VOTE_SALT || '',
-  rateLimitMax = 30,
+  trustProxy,
+  rateLimitWindowMs,
   votesRateLimitMax,
   scoresRateLimitMax,
   playsRateLimitMax,
@@ -111,8 +139,14 @@ export function createApp({
   const gameIds = new Set(games.map((g) => g.id));
   const db = initDatabase(dbPath);
 
+  const resolvedTrustProxy = parseTrustProxy(trustProxy ?? process.env.TRUST_PROXY, 1);
+  const resolvedWindowMs = parsePositiveInt(rateLimitWindowMs ?? process.env.RATE_LIMIT_WINDOW_MS, 60 * 1000);
+  const resolvedVotesMax = parsePositiveInt(votesRateLimitMax ?? process.env.RATE_LIMIT_VOTES_MAX, 60);
+  const resolvedScoresMax = parsePositiveInt(scoresRateLimitMax ?? process.env.RATE_LIMIT_SCORES_MAX, 120);
+  const resolvedPlaysMax = parsePositiveInt(playsRateLimitMax ?? process.env.RATE_LIMIT_PLAYS_MAX, 300);
+
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', resolvedTrustProxy);
   app.disable('x-powered-by');
 
   app.use((_req, res, next) => {
@@ -140,16 +174,18 @@ export function createApp({
 
   const makeLimiter = (max) =>
     rateLimit({
-      windowMs: 60 * 1000,
+      windowMs: resolvedWindowMs,
       max,
       standardHeaders: true,
       legacyHeaders: false,
+      skip: (req) => req.method !== 'POST',
+      keyGenerator: (req) => getClientIp(req),
       message: { ok: false, error: 'rate_limit', message: 'Terlalu banyak permintaan, coba lagi sebentar.' },
     });
 
-  const votesLimiter = makeLimiter(votesRateLimitMax ?? Math.min(rateLimitMax, 20));
-  const scoresLimiter = makeLimiter(scoresRateLimitMax ?? Math.min(rateLimitMax, 30));
-  const playsLimiter = makeLimiter(playsRateLimitMax ?? Math.max(rateLimitMax, 60));
+  const votesLimiter = makeLimiter(resolvedVotesMax);
+  const scoresLimiter = makeLimiter(resolvedScoresMax);
+  const playsLimiter = makeLimiter(resolvedPlaysMax);
 
   app.get('/api/health', (_req, res) => {
     db.prepare('SELECT 1 AS ok').get();
