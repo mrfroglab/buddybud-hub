@@ -168,6 +168,19 @@ describe('buddybud-hub API', () => {
     assert.equal((await notFound.json()).error, 'not_found');
   });
 
+  it('GET / serves landing HTML with hub controls and portfolio promo links', async () => {
+    const res = await fetch(`${baseUrl}/`);
+    assert.equal(res.status, 200);
+    const html = await res.text();
+    assert.match(html, /id="games-grid"/);
+    assert.match(html, /id="total-votes"/);
+    assert.match(html, /id="total-plays"/);
+    assert.match(html, /https:\/\/hallojanu\.me/);
+    assert.match(html, /https:\/\/hallojanu\.me\/cv\.pdf/);
+    assert.match(html, /Januarsyah Akbar/);
+    assert.ok(!html.includes('—') && !html.includes('–'));
+  });
+
   it('uses NAT-friendly default limits and allows env override with safe fallback', async () => {
     const saved = {
       RATE_LIMIT_WINDOW_MS: process.env.RATE_LIMIT_WINDOW_MS,

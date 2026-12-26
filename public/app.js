@@ -1,9 +1,11 @@
 const grid = document.getElementById('games-grid');
 const totalVotesEl = document.getElementById('total-votes');
 const totalPlaysEl = document.getElementById('total-plays');
+const totalGamesEl = document.getElementById('total-games');
 const voteBannerEl = document.getElementById('vote-banner');
 const toastEl = document.getElementById('toast');
 
+const COVER_VARIANTS = ['sidang', 'terdampar', 'arena', 'silang', 'budybak'];
 const params = new URLSearchParams(window.location.search);
 const voteTarget = params.get('vote');
 let hasScrolledToHighlight = false;
@@ -107,10 +109,13 @@ function renderGames(data) {
   const myVote = data.myVote || null;
   totalVotesEl.textContent = Number(data.totalVotes ?? 0).toLocaleString('id-ID');
   totalPlaysEl.textContent = Number(data.totalPlays ?? 0).toLocaleString('id-ID');
+  if (totalGamesEl) {
+    totalGamesEl.textContent = Number(games.length).toLocaleString('id-ID');
+  }
   renderBanner(games, myVote);
   grid.innerHTML = '';
 
-  for (const game of games) {
+  games.forEach((game, idx) => {
     const card = document.createElement('article');
     const isHighlighted = !myVote && voteTarget === game.id;
     const isVotedCard = myVote === game.id;
@@ -120,17 +125,21 @@ function renderGames(data) {
     card.className = classes.join(' ');
     card.id = `game-${game.id}`;
 
+    const coverVariant = COVER_VARIANTS.includes(game.id)
+      ? game.id
+      : COVER_VARIANTS[idx % COVER_VARIANTS.length];
+
     const metaStatus = isVotedCard
-      ? '<span class="voted-pill">Pilihanmu</span>'
+      ? '<span class="pill-badge pill-badge-mint">Pilihanmu</span>'
       : isHighlighted
-        ? '<span class="highlight-pill">Sorotan Voting</span>'
+        ? '<span class="pill-badge pill-badge-rust">Sorotan Voting</span>'
         : '';
 
     const scoresHtml = game.leaderboard.length
       ? `<ol class="score-list">${game.leaderboard
           .map(
-            (s, idx) =>
-              `<li><span>#${idx + 1} ${escapeHtml(s.name)}</span><strong>${Number(s.score).toLocaleString('id-ID')}</strong></li>`
+            (s, scoreIdx) =>
+              `<li><span>#${scoreIdx + 1} ${escapeHtml(s.name)}</span><strong>${Number(s.score).toLocaleString('id-ID')}</strong></li>`
           )
           .join('')}</ol>`
       : '<p class="empty-score">Belum ada skor tercatat.</p>';
@@ -138,33 +147,38 @@ function renderGames(data) {
     const safeUrl = sanitizeUrl(game.url);
     const voteLabel = isVotedCard ? 'Sudah Dipilih' : myVote ? 'Vote Selesai' : 'Vote';
 
+    const gameNumber = String(idx + 1).padStart(2, '0');
+
     card.innerHTML = `
-      <div class="card-meta">
-        <span class="tag">${escapeHtml(game.tag || 'Game')}</span>
-        ${metaStatus}
+      <div class="game-cover game-cover-${coverVariant}">
+        <span class="game-cover-kicker">Game ${gameNumber}</span>
+        <h2 class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></h2>
+        <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
       </div>
-      <div>
-        <h2>${escapeHtml(game.title)}</h2>
-        <p class="author">Oleh ${escapeHtml(game.author)}</p>
-      </div>
-      <p class="desc">${escapeHtml(game.description)}</p>
-      <div class="metrics">
-        <div>
-          <span class="metric-val">${Number(game.votes ?? 0).toLocaleString('id-ID')}</span>
-          <span class="metric-label">Suara</span>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="pill-badge">${escapeHtml(game.tag || 'Game')}</span>
+          ${metaStatus}
         </div>
-        <div>
-          <span class="metric-val">${Number(game.plays ?? 0).toLocaleString('id-ID')}</span>
-          <span class="metric-label">Dimainkan</span>
+        <p class="desc">${escapeHtml(game.description)}</p>
+        <div class="metrics">
+          <div>
+            <span class="metric-val">${Number(game.votes ?? 0).toLocaleString('id-ID')}</span>
+            <span class="metric-label">Suara</span>
+          </div>
+          <div>
+            <span class="metric-val">${Number(game.plays ?? 0).toLocaleString('id-ID')}</span>
+            <span class="metric-label">Dimainkan</span>
+          </div>
         </div>
-      </div>
-      <div class="actions">
-        <a class="btn btn-play" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Main</a>
-        <button type="button" class="btn btn-vote${isHighlighted ? ' is-featured' : ''}"${myVote ? ' disabled' : ''}>${voteLabel}</button>
-      </div>
-      <div class="leaderboard">
-        <h3>Leaderboard Top 5</h3>
-        ${scoresHtml}
+        <div class="actions">
+          <a class="btn btn-play" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Main</a>
+          <button type="button" class="btn btn-vote${isHighlighted ? ' is-featured' : ''}"${myVote ? ' disabled' : ''}>${voteLabel}</button>
+        </div>
+        <div class="leaderboard">
+          <h3>Leaderboard Top 5</h3>
+          ${scoresHtml}
+        </div>
       </div>
     `;
 
@@ -184,7 +198,7 @@ function renderGames(data) {
         voteBtn.focus({ preventScroll: true });
       });
     }
-  }
+  });
 }
 
 async function loadGames() {
