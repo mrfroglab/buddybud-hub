@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sidang",
+    "title": "DEADLINE STUDIO: H-1 Sidang",
+    "author": "Nabighah",
+    "url": "https://sidang.hallojanu.me",
+    "tag": "Simulasi / Survival",
+    "description": "Bertahan hidup menyelesaikan revisi skripsi H-1 sidang sebelum dosen pembimbing datang."
+  },
+  {
+    "id": "terdampar",
+    "title": "TERDAMPAR: Edisi Semester Akhir",
+    "author": "Meyca",
+    "url": "https://terdampar.hallojanu.me",
+    "tag": "Petualangan / Teks",
+    "description": "Navigasi drama dan rintangan semester akhir untuk bisa lulus tepat waktu."
+  },
+  {
+    "id": "arena",
+    "title": "Tactical Arena: Bot Ops",
+    "author": "Nabil",
+    "url": "https://arena.hallojanu.me",
+    "tag": "Strategi / Taktik",
+    "description": "Kendalikan pasukan bot di arena taktis dan raih skor tertinggi."
+  }
+]

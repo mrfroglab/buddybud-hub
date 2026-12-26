@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BuddyBud Prompt Battle Hub</title>
+  <meta name="description" content="Arena Prompt Battle tim GSA buddybud. Mainkan game, pantau leaderboard, dan beri suara untuk game favoritmu." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1419'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='28' fill='%2338bdf8'%3EBB%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="badge">GSA Prompt Battle 2026</div>
+      <h1>BuddyBud Game Hub</h1>
+      <p class="subtitle">Pilih game buatan tim buddybud untuk langsung bermain, cek skor tertinggi di leaderboard, dan beri 1 suara untuk game favoritmu. Tanpa login.</p>
+      <div class="stats-bar" id="global-stats">
+        <span>Total Suara: <strong id="total-votes">0</strong></span>
+        <span class="dot" aria-hidden="true"></span>
+        <span>Total Dimainkan: <strong id="total-plays">0</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="vote-banner" class="vote-banner" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <section id="games-grid" class="games-grid" aria-label="Daftar Game">
+      <p class="loading">Memuat daftar game...</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Tim GSA buddybud &middot; <a href="/api/health" target="_blank" rel="noopener">Status API</a></p>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

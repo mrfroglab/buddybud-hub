@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+data
+*.db
+*.db-shm
+*.db-wal
+test
+caddy.conf
+README.md
+.env
+.env.*

@@ -1,0 +1,31 @@
+services:
+  buddybud-hub:
+    image: ghcr.io/mrfroglab/buddybud-hub:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: buddybud-hub
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DB_PATH: /app/data/hub.db
+      COOKIE_SECURE: "true"
+    volumes:
+      - buddybud-hub-data:/app/data
+    networks:
+      - gateway-net
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  buddybud-hub-data:
+
+networks:
+  gateway-net:
+    external: true
