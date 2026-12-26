@@ -474,16 +474,56 @@ button {
   border: 2px solid var(--color-mint-ink);
 }
 
-/* Typographic cover matching portofolio ProjectCover */
+/* Screenshot cover + typographic fallback matching portofolio ProjectMedia */
+.game-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-fog);
+}
+
+.game-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(23, 25, 28, 0.04);
+}
+
+.game-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.game-media-img[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-media-img {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card:hover .game-media-img {
+    transform: scale(1.03);
+  }
+}
+
 .game-cover {
   padding: 20px 22px;
-  min-height: 144px;
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 6px;
-  border-bottom: 1px solid var(--border-subtle);
   background: var(--color-apricot-wash);
+}
+
+.game-cover[hidden] {
+  display: none;
 }
 
 .game-cover-sidang {
@@ -535,6 +575,30 @@ button {
   font-size: 13px;
   font-weight: 500;
   color: var(--color-ash);
+}
+
+.card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.6vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.card-author {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-graphite);
 }
 
 .card-body {

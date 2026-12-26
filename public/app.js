@@ -146,19 +146,35 @@ function renderGames(data) {
 
     const safeUrl = sanitizeUrl(game.url);
     const voteLabel = isVotedCard ? 'Sudah Dipilih' : myVote ? 'Vote Selesai' : 'Vote';
-
     const gameNumber = String(idx + 1).padStart(2, '0');
+    const coverSrc = `/covers/${encodeURIComponent(game.id)}.webp`;
+    const coverAlt = `Tampilan utama game ${game.title} oleh ${game.author}`;
 
     card.innerHTML = `
-      <div class="game-cover game-cover-${coverVariant}">
-        <span class="game-cover-kicker">Game ${gameNumber}</span>
-        <h2 class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></h2>
-        <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
+      <div class="game-media game-cover-${coverVariant}">
+        <img
+          class="game-media-img"
+          src="${escapeHtml(coverSrc)}"
+          alt="${escapeHtml(coverAlt)}"
+          width="960"
+          height="600"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="game-cover game-cover-${coverVariant}" hidden aria-hidden="true">
+          <span class="game-cover-kicker">Game ${gameNumber}</span>
+          <span class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></span>
+          <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
+        </div>
       </div>
       <div class="card-body">
         <div class="card-meta">
           <span class="pill-badge">${escapeHtml(game.tag || 'Game')}</span>
           ${metaStatus}
+        </div>
+        <div class="card-heading">
+          <h2 class="card-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></h2>
+          <p class="card-author">Oleh ${escapeHtml(game.author)}</p>
         </div>
         <p class="desc">${escapeHtml(game.description)}</p>
         <div class="metrics">
@@ -181,6 +197,19 @@ function renderGames(data) {
         </div>
       </div>
     `;
+
+    const coverImg = card.querySelector('.game-media-img');
+    const coverFallback = card.querySelector('.game-cover');
+    if (coverImg && coverFallback) {
+      coverImg.addEventListener(
+        'error',
+        () => {
+          coverImg.hidden = true;
+          coverFallback.hidden = false;
+        },
+        { once: true }
+      );
+    }
 
     const playLink = card.querySelector('.btn-play');
     const voteBtn = card.querySelector('.btn-vote');

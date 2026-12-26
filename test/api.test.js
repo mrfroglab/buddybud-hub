@@ -179,6 +179,14 @@ describe('buddybud-hub API', () => {
     assert.match(html, /https:\/\/hallojanu\.me\/cv\.pdf/);
     assert.match(html, /Januarsyah Akbar/);
     assert.ok(!html.includes('—') && !html.includes('–'));
+
+    for (const id of ['sidang', 'terdampar', 'arena', 'silang', 'budybak']) {
+      const imgRes = await fetch(`${baseUrl}/covers/${id}.webp`);
+      assert.equal(imgRes.status, 200, `Expected /covers/${id}.webp to be 200`);
+      assert.match(imgRes.headers.get('content-type') || '', /image\/webp/);
+      const buf = Buffer.from(await imgRes.arrayBuffer());
+      assert.ok(buf.length > 1000 && buf.length < 200 * 1024, `Unexpected size ${buf.length} for ${id}.webp`);
+    }
   });
 
   it('uses NAT-friendly default limits and allows env override with safe fallback', async () => {
