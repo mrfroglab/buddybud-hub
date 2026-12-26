@@ -22,5 +22,13 @@
     "url": "https://arena.hallojanu.me",
     "tag": "Strategi / Taktik",
     "description": "Kendalikan pasukan bot di arena taktis dan raih skor tertinggi."
+  },
+  {
+    "id": "silang",
+    "title": "SILANG NGAKAK",
+    "author": "Putri",
+    "url": "https://silang.hallojanu.me",
+    "tag": "TTS / Party Game",
+    "description": "Tebak gambar, isi TTS mini 7x7, dan adu plesetan receh bareng Host Ngakak."
   }
 ]

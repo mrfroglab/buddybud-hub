@@ -14,6 +14,7 @@ export const ALLOWED_ORIGINS = new Set([
   'https://sidang.hallojanu.me',
   'https://terdampar.hallojanu.me',
   'https://arena.hallojanu.me',
+  'https://silang.hallojanu.me',
   'https://buddybud.hallojanu.me',
 ]);
 

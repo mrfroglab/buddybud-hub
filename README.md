@@ -36,8 +36,9 @@ CORS hanya mengizinkan:
 - `https://sidang.hallojanu.me`
 - `https://terdampar.hallojanu.me`
 - `https://arena.hallojanu.me`
+- `https://silang.hallojanu.me`
 
-Highlight voting via query string: `https://buddybud.hallojanu.me/?vote=sidang` (atau `terdampar`, `arena`).
+Highlight voting via query string: `https://buddybud.hallojanu.me/?vote=sidang` (atau `terdampar`, `arena`, `silang`).
 
 ## Env Rate Limit (Ramah NAT)
 
