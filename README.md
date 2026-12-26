@@ -52,4 +52,4 @@ pnpm start
 - Stack: `/opt/stacks/apps/buddybud-hub`
 - Container: `buddybud-hub` (`gateway-net`, tanpa publish port host, volume persisten `buddybud-hub-data:/app/data`)
 - CI: `ubuntu-latest` (`pnpm test` + build & push image ke `ghcr.io/mrfroglab/buddybud-hub:latest`)
-- CD: runner terbatas `[self-hosted, popos, buddybud]` (khusus `push` ke `main` atau `workflow_dispatch` di `mrfroglab`, tidak pernah PR fork) memanggil helper `sudo -n /usr/local/sbin/buddybud-deploy buddybud-hub`.
+- CD: runner terbatas `[self-hosted, popos, buddybud]` (khusus `push` ke `main` atau `workflow_dispatch` di `mrfroglab`, tidak pernah PR fork) memanggil helper `sudo -n /usr/local/sbin/buddybud-deploy buddybud-hub --login` (kredensial `GITHUB_TOKEN` lewat stdin ke `DOCKER_CONFIG` sementara yang langsung dihapus).

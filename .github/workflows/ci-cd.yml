@@ -90,7 +90,10 @@ jobs:
       packages: read
     steps:
       - name: Pull and restart buddybud-hub
-        run: sudo -n /usr/local/sbin/buddybud-deploy buddybud-hub
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s\n%s\n' "$GHCR_USER" "$GHCR_TOKEN" | sudo -n /usr/local/sbin/buddybud-deploy buddybud-hub --login
 
       - name: Verify container health
         run: |
