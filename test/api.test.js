@@ -194,14 +194,13 @@ describe('buddybud-hub API', () => {
     assert.match(html, /id="prompt-copy-btn"/);
   });
 
-  it('serves verbatim prompt files and manifest without sidang', async () => {
+  it('serves all 5 verbatim prompt files and manifest', async () => {
     const manifestRes = await fetch(`${baseUrl}/prompts/index.json`);
     assert.equal(manifestRes.status, 200);
     const manifest = await manifestRes.json();
-    assert.deepEqual(Object.keys(manifest).sort(), ['arena', 'budybak', 'silang', 'terdampar']);
-    assert.equal(manifest.sidang, undefined);
+    assert.deepEqual(Object.keys(manifest).sort(), ['arena', 'budybak', 'sidang', 'silang', 'terdampar']);
 
-    for (const id of ['budybak', 'terdampar', 'silang', 'arena']) {
+    for (const id of ['budybak', 'sidang', 'terdampar', 'silang', 'arena']) {
       const pRes = await fetch(`${baseUrl}${manifest[id]}`);
       assert.equal(pRes.status, 200, `Expected ${manifest[id]} to be 200`);
       const remoteBuf = Buffer.from(await pRes.arrayBuffer());

@@ -1,6 +1,7 @@
 {
   "budybak": "/prompts/budybak.md",
+  "sidang": "/prompts/sidang.md",
   "terdampar": "/prompts/terdampar.md",
-  "silang": "/prompts/silang.md",
-  "arena": "/prompts/arena.md"
+  "arena": "/prompts/arena.md",
+  "silang": "/prompts/silang.md"
 }
