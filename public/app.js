@@ -334,9 +334,9 @@ function renderGames(data) {
       : COVER_VARIANTS[idx % COVER_VARIANTS.length];
 
     const metaStatus = isVotedCard
-      ? '<span class="pill-badge pill-badge-mint">Pilihanmu</span>'
+      ? '<span class="glass-chip glass-chip-sky">Pilihanmu</span>'
       : isHighlighted
-        ? '<span class="pill-badge pill-badge-rust">Sorotan Voting</span>'
+        ? '<span class="glass-chip glass-chip-rust">Sorotan</span>'
         : '';
 
     const scoresHtml = game.leaderboard.length
@@ -354,6 +354,7 @@ function renderGames(data) {
     const coverSrc = `/covers/${encodeURIComponent(game.id)}.webp`;
     const coverAlt = `Tampilan utama game ${game.title} oleh ${game.author}`;
 
+    card.classList.add(`card-theme-${coverVariant}`);
     card.innerHTML = `
       <div class="game-media game-cover-${coverVariant}">
         <img
@@ -370,41 +371,34 @@ function renderGames(data) {
           <span class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></span>
           <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
         </div>
-        <button
-          type="button"
-          class="share-btn"
-          aria-label="Salin link game ${escapeHtml(game.title)}"
-          title="Salin link game"
-        >${SHARE_ICON_SVG}<span class="share-label">Link tersalin!</span></button>
       </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="pill-badge">${escapeHtml(game.tag || 'Game')}</span>
-          ${metaStatus}
-        </div>
+      <button
+        type="button"
+        class="share-btn"
+        aria-label="Salin link game ${escapeHtml(game.title)}"
+        title="Salin link game"
+      >${SHARE_ICON_SVG}<span class="share-label">Link tersalin!</span></button>
+      <div class="card-glass">
         <div class="card-heading">
-          <h2 class="card-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></h2>
+          <h2 class="card-title">${escapeHtml(game.title)}<span class="card-title-dot">.</span></h2>
           <p class="card-author">Oleh ${escapeHtml(game.author)}</p>
         </div>
         <p class="desc">${escapeHtml(game.description)}</p>
-        <div class="metrics">
-          <div>
-            <span class="metric-val">${Number(game.votes ?? 0).toLocaleString('id-ID')}</span>
-            <span class="metric-label">Suara</span>
-          </div>
-          <div>
-            <span class="metric-val">${Number(game.plays ?? 0).toLocaleString('id-ID')}</span>
-            <span class="metric-label">Dimainkan</span>
-          </div>
-        </div>
-        <div class="actions">
-          <a class="btn btn-play" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Main</a>
-          <button type="button" class="btn btn-vote${isHighlighted ? ' is-featured' : ''}"${myVote ? ' disabled' : ''}>${voteLabel}</button>
-          <button type="button" class="btn btn-prompt">Cek Prompt</button>
+        <div class="chip-row">
+          <span class="glass-chip glass-chip-accent">${Number(game.votes ?? 0).toLocaleString('id-ID')} suara</span>
+          <span class="glass-chip">${Number(game.plays ?? 0).toLocaleString('id-ID')}x dimainkan</span>
+          ${metaStatus}
         </div>
         <div class="leaderboard">
           <h3>Leaderboard Top 5</h3>
           ${scoresHtml}
+        </div>
+        <div class="actions">
+          <a class="btn btn-play" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Main</a>
+          <div class="actions-sub">
+            <button type="button" class="btn btn-vote${isHighlighted ? ' is-featured' : ''}"${myVote ? ' disabled' : ''}>${voteLabel}</button>
+            <button type="button" class="btn btn-prompt">Cek Prompt</button>
+          </div>
         </div>
       </div>
     `;
