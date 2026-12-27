@@ -60,30 +60,6 @@ function sanitizeUrl(url) {
   return '#';
 }
 
-function closeAllCardOverlays(exceptCard = null) {
-  const openCards = grid.querySelectorAll('.card.is-options-open');
-  openCards.forEach((c) => {
-    if (c !== exceptCard) {
-      c.classList.remove('is-options-open');
-    }
-  });
-}
-
-function toggleCardOverlay(card, forceOpen) {
-  const next = typeof forceOpen === 'boolean' ? forceOpen : !card.classList.contains('is-options-open');
-  closeAllCardOverlays(next ? card : null);
-  card.classList.remove('is-overlay-dismissed');
-  card.classList.toggle('is-options-open', next);
-}
-
-function dismissCardOverlay(card) {
-  card.classList.remove('is-options-open');
-  card.classList.add('is-overlay-dismissed');
-  if (card.contains(document.activeElement) && document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-}
-
 async function getPromptManifest() {
   if (!promptManifestPromise) {
     promptManifestPromise = fetch('/prompts/index.json')
@@ -227,20 +203,9 @@ promptModalEl.addEventListener('click', (e) => {
   }
 });
 
-document.addEventListener('click', (e) => {
-  if (!(e.target instanceof Node)) return;
-  if (!grid.contains(e.target) && !promptModalEl.contains(e.target)) {
-    closeAllCardOverlays();
-  }
-});
-
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    if (!promptModalEl.hidden) {
-      closePromptModal();
-    } else {
-      closeAllCardOverlays();
-    }
+  if (e.key === 'Escape' && !promptModalEl.hidden) {
+    closePromptModal();
   }
 });
 
@@ -368,15 +333,6 @@ function renderGames(data) {
           <span class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></span>
           <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
         </div>
-        <div class="cover-overlay">
-          <button type="button" class="overlay-close-btn" aria-label="Tutup opsi ${escapeHtml(game.title)}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-          <div class="cover-overlay-actions">
-            <a class="overlay-btn overlay-btn-open" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Buka Game</a>
-            <button type="button" class="overlay-btn overlay-btn-prompt">Lihat Prompt</button>
-          </div>
-        </div>
       </div>
       <div class="card-body">
         <div class="card-meta">
@@ -401,6 +357,7 @@ function renderGames(data) {
         <div class="actions">
           <a class="btn btn-play" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">Main</a>
           <button type="button" class="btn btn-vote${isHighlighted ? ' is-featured' : ''}"${myVote ? ' disabled' : ''}>${voteLabel}</button>
+          <button type="button" class="btn btn-prompt">Cek Prompt</button>
         </div>
         <div class="leaderboard">
           <h3>Leaderboard Top 5</h3>
@@ -422,50 +379,11 @@ function renderGames(data) {
       );
     }
 
-    const mediaEl = card.querySelector('.game-media');
-    const overlayEl = card.querySelector('.cover-overlay');
-    const overlayOpenLink = card.querySelector('.overlay-btn-open');
-    const overlayPromptBtn = card.querySelector('.overlay-btn-prompt');
-    const overlayCloseBtn = card.querySelector('.overlay-close-btn');
     const playLink = card.querySelector('.btn-play');
     const voteBtn = card.querySelector('.btn-vote');
+    const promptBtn = card.querySelector('.btn-prompt');
 
-    overlayEl.addEventListener('click', (e) => {
-      if (e.target === overlayEl) {
-        e.stopPropagation();
-        dismissCardOverlay(card);
-      }
-    });
-
-    overlayOpenLink.addEventListener('click', (e) => {
-      e.stopPropagation();
-      recordPlay(game.id);
-    });
-
-    overlayPromptBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeAllCardOverlays();
-      openPromptModal(game, overlayPromptBtn);
-    });
-
-    overlayCloseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      dismissCardOverlay(card);
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.classList.remove('is-overlay-dismissed');
-    });
-
-    card.addEventListener('click', (e) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('a, button, .cover-overlay')) return;
-      if (mediaEl.contains(target) || card.contains(target)) {
-        toggleCardOverlay(card);
-      }
-    });
-
+    promptBtn.addEventListener('click', () => openPromptModal(game, promptBtn));
     playLink.addEventListener('click', () => recordPlay(game.id));
     if (!myVote) {
       voteBtn.addEventListener('click', () => handleVote(game.id, voteBtn));

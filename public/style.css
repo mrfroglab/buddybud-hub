@@ -475,128 +475,12 @@ button {
 }
 
 /* Screenshot cover + typographic fallback matching portofolio ProjectMedia */
-.card.is-options-open .cover-overlay {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:not(.is-overlay-dismissed):hover .cover-overlay {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-}
-
-.game-media:focus-within .cover-overlay {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.card.is-overlay-dismissed:not(.is-options-open) .cover-overlay {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.cover-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 16px;
-  background: rgba(23, 25, 28, 0.72);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.cover-overlay-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.overlay-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: var(--radius-buttons);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.009em;
-  cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
-}
-
-.overlay-btn-open {
-  background: var(--color-pure-white);
-  border: 1px solid var(--color-pure-white);
-  color: var(--color-ink);
-}
-
-.overlay-btn-open:hover {
-  background: var(--color-fog);
-  border-color: var(--color-fog);
-  transform: translateY(-1px);
-}
-
-.overlay-btn-prompt {
-  background: var(--color-apricot-wash);
-  border: 1px solid var(--color-apricot-wash);
-  color: var(--color-rust);
-}
-
-.overlay-btn-prompt:hover {
-  background: #f8d0b8;
-  border-color: #f8d0b8;
-  transform: translateY(-1px);
-}
-
-.overlay-close-btn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(23, 25, 28, 0.72);
-  color: var(--color-pure-white);
-  cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease;
-}
-
-.overlay-close-btn:hover {
-  background: var(--color-ink);
-  border-color: var(--color-pure-white);
-}
-
 .game-media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-fog);
-  cursor: pointer;
 }
 
 .game-media::after {
@@ -790,9 +674,13 @@ button {
 }
 
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actions .btn {
+  width: 100%;
 }
 
 .btn {
@@ -841,6 +729,18 @@ button {
   background: var(--surface-fog);
   border-color: var(--border-subtle);
   color: var(--color-graphite);
+}
+
+.btn-prompt {
+  background: var(--surface-fog);
+  border-color: var(--border-subtle);
+  color: var(--color-ash);
+}
+
+.btn-prompt:hover {
+  background: var(--color-apricot-wash);
+  border-color: rgba(93, 42, 26, 0.25);
+  color: var(--color-rust);
 }
 
 .leaderboard {
@@ -1241,6 +1141,12 @@ button {
   gap: 8px;
 }
 
+@media (min-width: 640px) {
+  .prompt-modal-actions {
+    margin-left: auto;
+  }
+}
+
 .prompt-copy-btn {
   flex: 1 1 auto;
 }
@@ -1270,8 +1176,6 @@ button {
     scroll-behavior: auto;
   }
   .card,
-  .cover-overlay,
-  .overlay-btn,
   .btn-primary,
   .btn-outline,
   .btn-secondary svg {
