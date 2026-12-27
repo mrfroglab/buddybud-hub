@@ -157,6 +157,55 @@ async function openPromptModal(game, triggerEl) {
   promptModalBodyEl.scrollTop = 0;
 }
 
+const SHARE_ICON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>';
+const CHECK_ICON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+async function handleShareGame(url, button) {
+  let copied = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+  if (!copied) {
+    copied = copyTextFallback(url);
+  }
+  if (!copied) {
+    window.prompt('Salin link game ini:', url);
+    return;
+  }
+
+  button.innerHTML = `${CHECK_ICON_SVG}<span class="share-label">Link tersalin!</span>`;
+  button.classList.add('is-copied');
+  if (button._shareResetTimer) clearTimeout(button._shareResetTimer);
+  button._shareResetTimer = setTimeout(() => {
+    button.innerHTML = `${SHARE_ICON_SVG}<span class="share-label">Link tersalin!</span>`;
+    button.classList.remove('is-copied');
+  }, 2200);
+}
+
 async function copyActivePrompt() {
   if (!activePromptText) return;
   let copied = false;
@@ -169,19 +218,7 @@ async function copyActivePrompt() {
     }
   }
   if (!copied) {
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = activePromptText;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      copied = document.execCommand('copy');
-      document.body.removeChild(ta);
-    } catch {
-      copied = false;
-    }
+    copied = copyTextFallback(activePromptText);
   }
 
   if (copied) {
@@ -333,6 +370,12 @@ function renderGames(data) {
           <span class="game-cover-title">${escapeHtml(game.title)}<span class="game-cover-dot">.</span></span>
           <p class="game-cover-author">Oleh ${escapeHtml(game.author)}</p>
         </div>
+        <button
+          type="button"
+          class="share-btn"
+          aria-label="Salin link game ${escapeHtml(game.title)}"
+          title="Salin link game"
+        >${SHARE_ICON_SVG}<span class="share-label">Link tersalin!</span></button>
       </div>
       <div class="card-body">
         <div class="card-meta">
@@ -379,10 +422,15 @@ function renderGames(data) {
       );
     }
 
+    const shareBtn = card.querySelector('.share-btn');
     const playLink = card.querySelector('.btn-play');
     const voteBtn = card.querySelector('.btn-vote');
     const promptBtn = card.querySelector('.btn-prompt');
 
+    shareBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleShareGame(safeUrl, shareBtn);
+    });
     promptBtn.addEventListener('click', () => openPromptModal(game, promptBtn));
     playLink.addEventListener('click', () => recordPlay(game.id));
     if (!myVote) {
