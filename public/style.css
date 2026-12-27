@@ -475,12 +475,128 @@ button {
 }
 
 /* Screenshot cover + typographic fallback matching portofolio ProjectMedia */
+.card.is-options-open .cover-overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(.is-overlay-dismissed):hover .cover-overlay {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+.game-media:focus-within .cover-overlay {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.card.is-overlay-dismissed:not(.is-options-open) .cover-overlay {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cover-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: rgba(23, 25, 28, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.cover-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.overlay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-buttons);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.009em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.overlay-btn-open {
+  background: var(--color-pure-white);
+  border: 1px solid var(--color-pure-white);
+  color: var(--color-ink);
+}
+
+.overlay-btn-open:hover {
+  background: var(--color-fog);
+  border-color: var(--color-fog);
+  transform: translateY(-1px);
+}
+
+.overlay-btn-prompt {
+  background: var(--color-apricot-wash);
+  border: 1px solid var(--color-apricot-wash);
+  color: var(--color-rust);
+}
+
+.overlay-btn-prompt:hover {
+  background: #f8d0b8;
+  border-color: #f8d0b8;
+  transform: translateY(-1px);
+}
+
+.overlay-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(23, 25, 28, 0.72);
+  color: var(--color-pure-white);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.overlay-close-btn:hover {
+  background: var(--color-ink);
+  border-color: var(--color-pure-white);
+}
+
 .game-media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-fog);
+  cursor: pointer;
 }
 
 .game-media::after {
@@ -939,11 +1055,223 @@ button {
   color: var(--color-pure-white);
 }
 
+/* Prompt Modal */
+.prompt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.prompt-modal[hidden] {
+  display: none;
+}
+
+.prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 25, 28, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.prompt-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 720px;
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-card);
+  border-radius: var(--radius-cards);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .prompt-modal {
+    padding: 24px;
+  }
+}
+
+.prompt-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-canvas);
+}
+
+@media (min-width: 640px) {
+  .prompt-modal-head {
+    padding: 22px 24px 16px;
+  }
+}
+
+.prompt-modal-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prompt-modal-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.prompt-modal-author {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-graphite);
+}
+
+.prompt-close-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-fog);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.prompt-close-btn:hover {
+  background: var(--color-apricot-wash);
+  border-color: rgba(93, 42, 26, 0.25);
+  color: var(--color-rust);
+}
+
+.prompt-modal-body {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: min(62dvh, 520px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 18px;
+  background: var(--surface-fog);
+}
+
+@media (min-width: 640px) {
+  .prompt-modal-body {
+    padding: 20px 24px;
+  }
+}
+
+.prompt-pre {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.prompt-pre[hidden] {
+  display: none;
+}
+
+.prompt-empty {
+  margin: 0;
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-graphite);
+  background: var(--surface-card);
+  border: 1px dashed var(--color-dove);
+  border-radius: var(--radius-inner);
+}
+
+.prompt-empty[hidden] {
+  display: none;
+}
+
+.prompt-modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-canvas);
+}
+
+@media (min-width: 640px) {
+  .prompt-modal-footer {
+    padding: 16px 24px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.prompt-footer-hint {
+  font-size: 12.5px;
+  color: var(--color-graphite);
+}
+
+.prompt-footer-hint[hidden] {
+  display: none;
+}
+
+.prompt-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt-copy-btn {
+  flex: 1 1 auto;
+}
+
+.prompt-copy-btn[hidden] {
+  display: none;
+}
+
+.prompt-copy-btn.is-copied {
+  background: var(--color-mint-ink);
+  border-color: var(--color-mint-ink);
+  color: var(--color-pure-white);
+}
+
+.prompt-done-btn {
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .prompt-copy-btn {
+    flex: 0 0 auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .card,
+  .cover-overlay,
+  .overlay-btn,
   .btn-primary,
   .btn-outline,
   .btn-secondary svg {

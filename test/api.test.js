@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../server.js';
 
@@ -186,6 +189,29 @@ describe('buddybud-hub API', () => {
       assert.match(imgRes.headers.get('content-type') || '', /image\/webp/);
       const buf = Buffer.from(await imgRes.arrayBuffer());
       assert.ok(buf.length > 1000 && buf.length < 200 * 1024, `Unexpected size ${buf.length} for ${id}.webp`);
+    }
+    assert.match(html, /id="prompt-modal"/);
+    assert.match(html, /id="prompt-copy-btn"/);
+  });
+
+  it('serves verbatim prompt files and manifest without sidang', async () => {
+    const manifestRes = await fetch(`${baseUrl}/prompts/index.json`);
+    assert.equal(manifestRes.status, 200);
+    const manifest = await manifestRes.json();
+    assert.deepEqual(Object.keys(manifest).sort(), ['arena', 'budybak', 'silang', 'terdampar']);
+    assert.equal(manifest.sidang, undefined);
+
+    for (const id of ['budybak', 'terdampar', 'silang', 'arena']) {
+      const pRes = await fetch(`${baseUrl}${manifest[id]}`);
+      assert.equal(pRes.status, 200, `Expected ${manifest[id]} to be 200`);
+      const remoteBuf = Buffer.from(await pRes.arrayBuffer());
+      const srcPath = path.join(os.homedir(), 'buddybud-prompts', 'prompts', `${id}.md`);
+      if (fs.existsSync(srcPath)) {
+        const localBuf = fs.readFileSync(srcPath);
+        assert.ok(remoteBuf.equals(localBuf), `Prompt ${id}.md must match source byte-for-byte`);
+      } else {
+        assert.ok(remoteBuf.length > 500, `Expected non-empty prompt for ${id}.md`);
+      }
     }
   });
 

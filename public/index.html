@@ -60,7 +60,7 @@
           <p class="section-eyebrow">Arena Showcase</p>
           <h2 class="section-title">Daftar Game</h2>
         </div>
-        <p class="section-note">Satu suara per perangkat, bisa langsung main dari HP tanpa akun.</p>
+        <p class="section-note">Satu suara per perangkat. Arahkan kursor atau ketuk kartu untuk Buka Game dan Lihat Prompt.</p>
       </div>
 
       <div id="vote-banner" class="vote-banner" hidden></div>
@@ -106,6 +106,33 @@
       </div>
     </div>
   </footer>
+
+  <div id="prompt-modal" class="prompt-modal" hidden>
+    <div class="prompt-backdrop" data-close-modal="true"></div>
+    <div class="prompt-dialog" role="dialog" aria-modal="true" aria-labelledby="prompt-modal-title">
+      <div class="prompt-modal-head">
+        <div class="prompt-modal-meta">
+          <span class="pill-badge pill-badge-rust">Prompt Asli</span>
+          <h2 id="prompt-modal-title" class="prompt-modal-title">Prompt Game</h2>
+          <p id="prompt-modal-author" class="prompt-modal-author"></p>
+        </div>
+        <button type="button" id="prompt-modal-close" class="prompt-close-btn" aria-label="Tutup modal prompt">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="prompt-modal-body" class="prompt-modal-body">
+        <p id="prompt-modal-empty" class="prompt-empty" hidden></p>
+        <pre id="prompt-modal-text" class="prompt-pre" hidden></pre>
+      </div>
+      <div class="prompt-modal-footer">
+        <span id="prompt-modal-hint" class="prompt-footer-hint">Teks verbatim sesuai kiriman pembuat.</span>
+        <div class="prompt-modal-actions">
+          <button type="button" id="prompt-copy-btn" class="btn-primary prompt-copy-btn">Copy Prompt</button>
+          <button type="button" id="prompt-done-btn" class="btn-outline prompt-done-btn">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>
